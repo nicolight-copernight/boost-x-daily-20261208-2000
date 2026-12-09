@@ -1,5 +1,7 @@
 // Entry program for the make.fun bounty "Boost make.fun's newest posts on X"
-// (boost-x-daily-20261208-2000, the December 9 round).
+// (boost-x-daily-20261208-2000, the December 9 round). The four quote posts
+// of this round were spaced out over about an hour, at the owner's request,
+// so they would not land in the same time range.
 //
 // The entry is four quote posts on X, each one quoting a different recent
 // post by @makefunai and written in my own words. POSTS.json at the
@@ -15,7 +17,7 @@
 // an unrelated cwd. MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR can override
 // the repository and output directories for local runs.
 
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,6 +25,11 @@ const repoDir = process.env.MAKEFUN_BOT_DIR ?? dirname(fileURLToPath(import.meta
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const sourcePath = join(repoDir, "POSTS.json");
 const targetPath = join(outputDir, "POSTS.json");
+
+if (!existsSync(sourcePath)) {
+  console.error(`POSTS.json is missing from the repository root (${repoDir}); nothing to hand over.`);
+  process.exit(1);
+}
 
 mkdirSync(outputDir, { recursive: true });
 
